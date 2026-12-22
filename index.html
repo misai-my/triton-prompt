@@ -15,7 +15,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 
@@ -48,9 +48,8 @@
 <main id="camera" class="view" hidden>
   <video id="preview" playsinline muted autoplay></video>
   <div id="prompt" role="button" tabindex="0" aria-label="Script. Tap to start or pause scrolling, drag to move.">
-    <div id="words"></div>
+    <div id="lens"><div id="words"></div><div id="marker" aria-hidden="true"></div></div>
   </div>
-  <div id="marker" aria-hidden="true"></div>
   <div id="count" aria-live="assertive"></div>
   <div id="camError" hidden><p></p><button id="retryCam" class="btn main">Try again</button></div>
   <div class="controls">
@@ -72,9 +71,11 @@
   <div id="settings" class="sheet" hidden>
     <div class="row"><h2>Settings</h2><button id="closeSet" class="btn small">Done</button></div>
     <label>Pause button <select id="pauseSide"><option value="left">Left of record</option><option value="right">Right of record</option></select></label>
-    <label>Text size <input id="size" type="range" min="20" max="60" step="1"></label>
-    <label>Text width <input id="width" type="range" min="50" max="100" step="5"></label>
+    <label>Lines shown <select id="lines"><option value="2">2 (closest)</option><option value="3">3</option><option value="4">4</option><option value="6">6</option></select></label>
+    <label>Text size <input id="size" type="range" min="18" max="60" step="1"></label>
+    <label>Text width <input id="width" type="range" min="40" max="100" step="5"></label>
     <label>Darkness behind text <input id="dim" type="range" min="0" max="90" step="5"></label>
+    <label>Dim my face while recording <input id="hush" type="checkbox"></label>
     <label>Countdown <select id="delay"><option value="0">Off</option><option value="3">3 seconds</option><option value="5">5 seconds</option><option value="10">10 seconds</option></select></label>
     <label>Camera <select id="facing"><option value="user">Front (selfie)</option><option value="environment">Back</option></select></label>
     <label>Microphone <select id="mic"></select></label>
@@ -98,6 +99,6 @@
 </main>
 
 <div id="toast" role="status" hidden></div>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

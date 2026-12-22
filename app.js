@@ -31,7 +31,9 @@ When you're ready, hit the red button and talk.
 
 Your video stays on this phone until you decide to share it.` };
 let scripts = load('scripts', [SAMPLE]);
-let set = Object.assign({ wpm: 140, size: 34, width: 90, dim: 45, delay: 3, facing: 'user', mic: '', clean: false, pauseSide: 'left' }, load('settings', {}));
+const saved = load('settings', {});
+if (!saved.lines) { delete saved.size; delete saved.width; }   // older versions used wide text that pulled the eyes away from the camera
+let set = Object.assign({ wpm: 140, size: 28, width: 70, lines: 3, hush: true, dim: 45, delay: 3, facing: 'user', mic: '', clean: false, pauseSide: 'left' }, saved);
 let current = null;
 const saveScripts = () => { if (!store('scripts', scripts)) toast("Couldn't save the script. Your browser storage may be full."); };
 const saveSet = () => store('settings', set);
@@ -98,10 +100,17 @@ $('openCam').onclick = () => go('camera');
 
 /* ---------- scrolling words ---------- */
 let pos = 0, rolling = false, last = 0, perSec = 0, maxPos = 0;
+// Held sideways, which side of the screen is the front camera on?
+function camSide() {
+  const a = typeof window.orientation === 'number' ? window.orientation : screen.orientation ? screen.orientation.angle : 0;
+  return a === -90 || a === 270 ? 'right' : 'left';
+}
 function look() {
   const r = $('camera').style;
   r.setProperty('--fs', set.size + 'px'); r.setProperty('--tw', set.width + '%'); r.setProperty('--dim', set.dim / 100);
   $('wpm').textContent = set.wpm + ' words/min';
+  r.setProperty('--lines', set.lines); $('camera').classList.toggle('hush', set.hush);
+  $('camera').classList.toggle('cam-right', camSide() === 'right');
   $('camera').classList.toggle('pause-right', set.pauseSide === 'right');
   measure();
 }
@@ -142,7 +151,7 @@ function roll(on) {
 }
 const speed = d => { set.wpm = Math.min(300, Math.max(60, set.wpm + d)); saveSet(); look(); };
 $('slower').onclick = () => speed(-10); $('faster').onclick = () => speed(10);
-addEventListener('resize', () => measure());
+addEventListener('resize', () => look()); addEventListener('orientationchange', () => look());
 
 /* ---------- camera ---------- */
 let stream = null, camTicket = 0, wake = null;
@@ -191,7 +200,7 @@ $('preview').onresize = () => { const v = $('preview'); if (v.videoWidth) $('cam
 $('camBack').onclick = () => go('editor');
 $('openSet').onclick = () => { $('settings').hidden = false; };
 $('closeSet').onclick = () => { $('settings').hidden = true; };
-for (const k of ['size', 'width', 'dim', 'delay', 'facing', 'mic', 'clean', 'pauseSide']) {
+for (const k of ['size', 'width', 'dim', 'delay', 'facing', 'mic', 'clean', 'pauseSide', 'lines', 'hush']) {
   const el = $(k), box = el.type === 'checkbox';
   if (box) el.checked = set[k]; else if (k !== 'mic') el.value = set[k];
   el.oninput = () => {
