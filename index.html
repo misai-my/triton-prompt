@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Triton Prompt</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- connect-src 'self' means the browser itself blocks this page from sending anything to another server. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; media-src blob:; img-src 'self' data:; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="theme-color" content="#0b3148">
+<meta name="description" content="A teleprompter that records on your phone. Nothing is uploaded.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Triton Prompt">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main id="home" class="view page" hidden>
+  <header class="top"><h1>Triton Prompt</h1></header>
+  <section>
+    <div class="row"><h2>Scripts</h2><button id="newScript" class="btn small">New script</button></div>
+    <ul id="scriptList" class="list"></ul>
+  </section>
+  <section>
+    <h2>Takes</h2>
+    <p id="takesNote" class="note"></p>
+    <ul id="takeList" class="list"></ul>
+  </section>
+</main>
+
+<main id="editor" class="view page" hidden>
+  <header class="bar">
+    <button class="btn plain" data-go="home">Back</button>
+    <button id="delScript" class="btn plain danger">Delete</button>
+  </header>
+  <input id="title" type="text" placeholder="Script name" aria-label="Script name" autocomplete="off">
+  <textarea id="text" placeholder="Paste or type what you want to say" aria-label="Script"></textarea>
+  <footer class="dock">
+    <span id="readTime" class="note"></span>
+    <button id="openCam" class="btn main">Open camera</button>
+  </footer>
+</main>
+
+<main id="camera" class="view" hidden>
+  <video id="preview" playsinline muted autoplay></video>
+  <div id="prompt" role="button" tabindex="0" aria-label="Script. Tap to start or pause scrolling, drag to move.">
+    <div id="words"></div>
+  </div>
+  <div id="marker" aria-hidden="true"></div>
+  <div id="count" aria-live="assertive"></div>
+  <div id="camError" hidden><p></p><button id="retryCam" class="btn main">Try again</button></div>
+  <div class="controls">
+    <div id="status" aria-live="polite"></div>
+    <div class="speed">
+      <button id="slower" class="round" aria-label="Slower">&minus;</button>
+      <output id="wpm"></output>
+      <button id="faster" class="round" aria-label="Faster">+</button>
+    </div>
+    <div class="shoot">
+      <button id="camBack" class="btn plain">Script</button>
+      <button id="rec" aria-label="Record"><i></i></button>
+      <button id="openSet" class="btn plain">Settings</button>
+    </div>
+  </div>
+  <div id="settings" class="sheet" hidden>
+    <div class="row"><h2>Settings</h2><button id="closeSet" class="btn small">Done</button></div>
+    <label>Text size <input id="size" type="range" min="20" max="60" step="1"></label>
+    <label>Text width <input id="width" type="range" min="50" max="100" step="5"></label>
+    <label>Darkness behind text <input id="dim" type="range" min="0" max="90" step="5"></label>
+    <label>Countdown <select id="delay"><option value="0">Off</option><option value="3">3 seconds</option><option value="5">5 seconds</option><option value="10">10 seconds</option></select></label>
+    <label>Camera <select id="facing"><option value="user">Front (selfie)</option><option value="environment">Back</option></select></label>
+    <label>Microphone <select id="mic"></select></label>
+    <label>Reduce background noise <input id="clean" type="checkbox"></label>
+    <p id="camInfo" class="note"></p>
+  </div>
+</main>
+
+<main id="review" class="view page" hidden>
+  <header class="bar">
+    <button class="btn plain" data-go="home">All takes</button>
+    <button id="delTake" class="btn plain danger">Delete</button>
+  </header>
+  <video id="playback" playsinline controls></video>
+  <p id="takeInfo" class="note"></p>
+  <footer class="dock stack">
+    <button id="save" class="btn main">Save to phone</button>
+    <button id="again" class="btn">Record another take</button>
+    <p id="saveHelp" class="note"></p>
+  </footer>
+</main>
+
+<div id="toast" role="status" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
