@@ -1,0 +1,12 @@
+html,body{margin:0;min-height:100%;background:#0b3148;color:#f2f8f7;font:17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+#lock{max-width:400px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 72px) 24px 24px}
+#lock[hidden]{display:none}
+#lock img{border-radius:20px;display:block}
+#lock h1{font-size:30px;line-height:1.15;letter-spacing:-.02em;margin:20px 0 28px}
+#lock label{display:block;font-weight:600;margin-bottom:8px}
+#lock input,#lock button{box-sizing:border-box;width:100%;min-height:52px;border:0;border-radius:12px;font:inherit;padding:0 16px}
+#lock input{background:#06202f;color:inherit}
+#lock button{background:#f2f8f7;color:#06202f;font-weight:600;margin-top:12px}
+#lock button:disabled{opacity:.5}
+#lock p{color:#a9c6d2;font-size:15px}
+#lock :focus-visible{outline:3px solid #ffd03b;outline-offset:2px}

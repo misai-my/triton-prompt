@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Triton Prompt Pro</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob:; connect-src 'self'; media-src blob:; img-src 'self' data:; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b3148">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Prompt Pro">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="stylesheet" href="lock.css">
+</head>
+<body>
+<main id="lock" hidden>
+  <img src="icon-180.png" width="88" height="88" alt="">
+  <h1>Triton Prompt Pro</h1>
+  <form id="form">
+    <label for="code">Passcode</label>
+    <input id="code" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+    <button id="open">Open</button>
+    <p id="msg" role="status">You only need to do this once on this phone.</p>
+  </form>
+</main>
+<script src="lock.js"></script>
+</body>
+</html>
