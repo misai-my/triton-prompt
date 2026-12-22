@@ -31,7 +31,7 @@ When you're ready, hit the red button and talk.
 
 Your video stays on this phone until you decide to share it.` };
 let scripts = load('scripts', [SAMPLE]);
-let set = Object.assign({ wpm: 140, size: 34, width: 90, dim: 45, delay: 3, facing: 'user', mic: '', clean: false }, load('settings', {}));
+let set = Object.assign({ wpm: 140, size: 34, width: 90, dim: 45, delay: 3, facing: 'user', mic: '', clean: false, pauseSide: 'left' }, load('settings', {}));
 let current = null;
 const saveScripts = () => { if (!store('scripts', scripts)) toast("Couldn't save the script. Your browser storage may be full."); };
 const saveSet = () => store('settings', set);
@@ -102,6 +102,7 @@ function look() {
   const r = $('camera').style;
   r.setProperty('--fs', set.size + 'px'); r.setProperty('--tw', set.width + '%'); r.setProperty('--dim', set.dim / 100);
   $('wpm').textContent = set.wpm + ' words/min';
+  $('camera').classList.toggle('pause-right', set.pauseSide === 'right');
   measure();
 }
 function measure() {
@@ -190,11 +191,11 @@ $('preview').onresize = () => { const v = $('preview'); if (v.videoWidth) $('cam
 $('camBack').onclick = () => go('editor');
 $('openSet').onclick = () => { $('settings').hidden = false; };
 $('closeSet').onclick = () => { $('settings').hidden = true; };
-for (const k of ['size', 'width', 'dim', 'delay', 'facing', 'mic', 'clean']) {
+for (const k of ['size', 'width', 'dim', 'delay', 'facing', 'mic', 'clean', 'pauseSide']) {
   const el = $(k), box = el.type === 'checkbox';
   if (box) el.checked = set[k]; else if (k !== 'mic') el.value = set[k];
   el.oninput = () => {
-    set[k] = box ? el.checked : ['facing', 'mic'].includes(k) ? el.value : +el.value; saveSet();
+    set[k] = box ? el.checked : ['facing', 'mic', 'pauseSide'].includes(k) ? el.value : +el.value; saveSet();
     if (['facing', 'mic', 'clean'].includes(k)) startStream(); else look();
   };
 }
@@ -206,7 +207,7 @@ function status() {
   if (view !== 'camera') return;
   const left = maxPos ? Math.max(0, (maxPos - pos) / perSec) : 0;
   $('status').textContent = recorder ? (pausedAt ? 'Paused at ' : 'Recording ') + clock(elapsed())
-    : counting ? 'Get ready' : rolling ? clock(left) + ' of script left' : pos ? 'Paused. Tap the words to continue' : 'Tap the words to rehearse';
+    : counting ? 'Get ready' : rolling ? clock(left) + ' of script left' : pos ? 'Tap the words to continue' : 'Tap the words to rehearse';
 }
 setInterval(() => recorder && status(), 500);
 function cancelCount() { if (counting) { clearInterval(counting); counting = null; $('count').textContent = ''; $('camera').classList.remove('live'); } }
@@ -239,7 +240,7 @@ function startRec() {
   };
   r.onstop = async () => {
     const note = stopNote; t.duration = elapsed(); t.done = true;
-    $('rec').disabled = true; recorder = null; pausedAt = 0; roll(false); $('camera').classList.remove('live', 'paused'); $('pause').hidden = true;
+    $('rec').disabled = true; recorder = null; pausedAt = 0; roll(false); $('camera').classList.remove('live', 'paused'); $('pause').disabled = true; $('pause').textContent = 'Pause';
     await queue; await putTake(t).catch(() => {});
     if (!t.size) { await dropTake(t.id).catch(() => {}); $('rec').disabled = false; status(); return toast('Nothing was recorded. Try again.'); }
     openTake(t, spare);
@@ -248,7 +249,7 @@ function startRec() {
   r.onerror = () => stopRec('Recording stopped early. Your take up to that point is safe.');
   stopNote = ''; began = performance.now(); held = 0; pausedAt = 0; $('pause').textContent = 'Pause';
   try { r.start(1000); } catch { dropTake(t.id).catch(() => {}); return toast("Recording didn't start. Close and reopen the camera."); }
-  recorder = r; $('pause').hidden = !r.pause; $('camera').classList.add('live'); $('rec').setAttribute('aria-label', 'Stop recording'); status(); roll(true);
+  recorder = r; $('pause').disabled = !r.pause; $('camera').classList.add('live'); $('rec').setAttribute('aria-label', 'Stop recording'); status(); roll(true);
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 }
 // Pause holds the video and the words together; Resume carries on in the same take.
