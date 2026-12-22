@@ -118,6 +118,7 @@ function frame(t) {
   if (pos >= maxPos) { pos = maxPos; rolling = false; }
   place(); status(); requestAnimationFrame(frame);
 }
+const tapWords = () => { if (pausedAt) togglePause(); else if (!counting) roll(!rolling); };
 function roll(on) {
   if (on === rolling) return;
   if (on && pos >= maxPos) pos = 0;
@@ -134,9 +135,9 @@ function roll(on) {
     if (!moved) { moved = true; roll(false); y0 = e.clientY; p0 = pos; }
     pos = Math.min(maxPos, Math.max(0, p0 + y0 - e.clientY)); place();
   };
-  p.onpointerup = () => { if (y0 == null) return; y0 = null; if (moved) { if (was) roll(true); } else if (!counting) roll(!rolling); };
+  p.onpointerup = () => { if (y0 == null) return; y0 = null; if (moved) { if (was) roll(true); } else tapWords(); };
   p.onpointercancel = () => { y0 = null; };
-  p.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!counting) roll(!rolling); } };
+  p.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); tapWords(); } };
 }
 const speed = d => { set.wpm = Math.min(300, Math.max(60, set.wpm + d)); saveSet(); look(); };
 $('slower').onclick = () => speed(-10); $('faster').onclick = () => speed(10);
@@ -199,11 +200,12 @@ for (const k of ['size', 'width', 'dim', 'delay', 'facing', 'mic', 'clean']) {
 }
 
 /* ---------- recording ---------- */
-let recorder = null, counting = null, began = 0, take = null, stopNote = '';
+let recorder = null, counting = null, began = 0, held = 0, pausedAt = 0, wasRolling = false, take = null, stopNote = '';
+const elapsed = () => ((pausedAt || performance.now()) - began - held) / 1000;   // filmed time, without the pauses
 function status() {
   if (view !== 'camera') return;
   const left = maxPos ? Math.max(0, (maxPos - pos) / perSec) : 0;
-  $('status').textContent = recorder ? 'Recording ' + clock((performance.now() - began) / 1000)
+  $('status').textContent = recorder ? (pausedAt ? 'Paused at ' : 'Recording ') + clock(elapsed())
     : counting ? 'Get ready' : rolling ? clock(left) + ' of script left' : pos ? 'Paused. Tap the words to continue' : 'Tap the words to rehearse';
 }
 setInterval(() => recorder && status(), 500);
@@ -236,19 +238,27 @@ function startRec() {
     });
   };
   r.onstop = async () => {
-    const note = stopNote; t.duration = (performance.now() - began) / 1000; t.done = true;
-    $('rec').disabled = true; recorder = null; roll(false); $('camera').classList.remove('live');
+    const note = stopNote; t.duration = elapsed(); t.done = true;
+    $('rec').disabled = true; recorder = null; pausedAt = 0; roll(false); $('camera').classList.remove('live', 'paused'); $('pause').hidden = true;
     await queue; await putTake(t).catch(() => {});
     if (!t.size) { await dropTake(t.id).catch(() => {}); $('rec').disabled = false; status(); return toast('Nothing was recorded. Try again.'); }
     openTake(t, spare);
     if (note || spare.size) toast(note || "This take isn't stored in the app. Save it before you leave this screen.");
   };
   r.onerror = () => stopRec('Recording stopped early. Your take up to that point is safe.');
-  stopNote = ''; began = performance.now();
+  stopNote = ''; began = performance.now(); held = 0; pausedAt = 0; $('pause').textContent = 'Pause';
   try { r.start(1000); } catch { dropTake(t.id).catch(() => {}); return toast("Recording didn't start. Close and reopen the camera."); }
-  recorder = r; $('camera').classList.add('live'); $('rec').setAttribute('aria-label', 'Stop recording'); status(); roll(true);
+  recorder = r; $('pause').hidden = !r.pause; $('camera').classList.add('live'); $('rec').setAttribute('aria-label', 'Stop recording'); status(); roll(true);
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 }
+// Pause holds the video and the words together; Resume carries on in the same take.
+function togglePause() {
+  if (!recorder || recorder.state === 'inactive') return;
+  if (pausedAt) { recorder.resume(); held += performance.now() - pausedAt; pausedAt = 0; if (wasRolling) roll(true); }
+  else { recorder.pause(); pausedAt = performance.now(); wasRolling = rolling; roll(false); }
+  $('pause').textContent = pausedAt ? 'Resume' : 'Pause'; $('camera').classList.toggle('paused', !!pausedAt); status();
+}
+$('pause').onclick = togglePause;
 function stopRec(note) { if (!recorder) return; stopNote = note || ''; $('rec').setAttribute('aria-label', 'Record'); if (recorder.state !== 'inactive') recorder.stop(); }
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { cancelCount(); roll(false); stopRec('Recording stopped because you left the app. Your take is safe.'); status(); }

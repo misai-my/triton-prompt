@@ -47,10 +47,14 @@ section{display:flex;flex-direction:column;gap:12px}
 .round{width:48px;height:48px;border-radius:50%;border:0;background:rgb(255 255 255/.18);font-size:24px;line-height:1}
 .shoot{width:100%;max-width:420px;display:grid;grid-template-columns:1fr 76px 1fr;align-items:center}
 .shoot .btn{margin:0;padding:0}
+.side{display:grid;justify-items:center}.side .btn{width:100%}
+.shoot #pause{width:96px;background:rgb(255 255 255/.18)}
 #rec{width:76px;height:76px;border-radius:50%;border:4px solid #fff;background:none;padding:0;display:grid;place-items:center}
 #rec i{width:58px;height:58px;border-radius:50%;background:var(--coral);transition:.15s}
 .live #rec i{width:30px;height:30px;border-radius:6px}
-.live .shoot .btn{visibility:hidden}
+.live #camBack{display:none}.live #openSet{visibility:hidden}
+.paused #pause{background:var(--foam);color:var(--deep)}
+.paused #status{color:var(--buoy)!important}
 .live #status{color:#ffab9b}
 .sheet{position:absolute;z-index:4;left:0;right:0;bottom:0;max-height:54%;overflow:auto;background:var(--sea);border-radius:20px 20px 0 0;padding:16px calc(var(--sr) + 20px) calc(var(--sb) + 20px) calc(var(--sl) + 20px)}
 .sheet label{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:52px;border-bottom:1px solid var(--line)}
