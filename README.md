@@ -8,6 +8,8 @@ A teleprompter that runs in your phone's browser. Your script scrolls near the c
 1. Write or paste a script, then tap **Open camera**.
 2. Tap the words to rehearse. Tap minus or plus to change the speed.
 3. Tap the red button to record, and again to stop. **Pause** holds the video and the words, and **Resume** carries on in the same take.
-4. Tap **Save to phone**, then **Save Video** to put it in Photos.
+4. Tap **Save to phone**. On iPhone, choose **Save Video** to put it in Photos. On Android, it goes to Downloads.
+
+Use Safari on iPhone and Chrome on Android.
 
 Save the takes you want to keep. Browsers can clear storage for sites you haven't opened in a while.

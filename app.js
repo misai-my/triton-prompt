@@ -162,9 +162,11 @@ function openCamera() {
   look(); startStream(); keepAwake(); status();
 }
 function closeCamera() { camTicket++; cancelCount(); rolling = false; stopStream(); if (wake) { wake.release().catch(() => {}); wake = null; } }
+// Android's share menu often has no way to save a video, so there the file goes straight to Downloads.
+const ANDROID = /Android/i.test(navigator.userAgent);
 async function startStream() {
   const ticket = ++camTicket; stopStream(); $('camError').hidden = true; $('rec').disabled = true;
-  if (!navigator.mediaDevices || !window.MediaRecorder) return camFail("This browser can't record video. On iPhone, open this page in Safari.");
+  if (!navigator.mediaDevices || !window.MediaRecorder) return camFail("This browser can't record video. " + (ANDROID ? 'Open this page in Chrome.' : 'On iPhone, open this page in Safari.'));
   const ask = mic => navigator.mediaDevices.getUserMedia({
     video: { facingMode: set.facing, width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } },
     audio: { ...(mic ? { deviceId: { exact: mic } } : {}), echoCancellation: set.clean, noiseSuppression: set.clean, autoGainControl: set.clean }
@@ -175,7 +177,7 @@ async function startStream() {
     catch (e) { if (!set.mic || !/Overconstrained|NotFound/.test(e.name)) throw e; toast('That microphone is unplugged. Using the phone mic.'); set.mic = ''; saveSet(); s = await ask(''); }
   } catch (e) {
     if (ticket !== camTicket) return;
-    return camFail(e.name === 'NotAllowedError' ? 'The camera and microphone are blocked.\n\nOn iPhone: open Settings, then Apps, then Safari. Set Camera and Microphone to Ask or Allow. Come back here and try again.'
+    return camFail(e.name === 'NotAllowedError' ? 'The camera and microphone are blocked.\n\n' + (ANDROID ? 'If you opened this from Messenger, Facebook or another app, open it in Chrome instead.\n\nIn Chrome: tap the icon to the left of the web address, then Permissions. Allow Camera and Microphone, then try again.' : 'On iPhone: open Settings, then Apps, then Safari. Set Camera and Microphone to Ask or Allow. Come back here and try again.')
       : e.name === 'NotReadableError' ? 'Another app is using the camera. Close it, then try again.' : "The camera didn't start. Close other camera apps, then try again.");
   }
   if (ticket !== camTicket) return s.getTracks().forEach(t => t.stop());   // left the screen while waiting
@@ -290,16 +292,16 @@ async function openTake(t, spare = new Map()) {
   // The file is ready before you tap Save: iPhones only open the share menu straight from a tap.
   file = new File(all, name + (t.mime.includes('mp4') ? '.mp4' : '.webm'), { type: t.mime });
   url = URL.createObjectURL(file); $('playback').src = url; $('save').disabled = false;
-  $('saveHelp').textContent = canShare() ? 'Then choose Save Video to put it in Photos.' : 'It goes to your Downloads folder.';
+  $('saveHelp').textContent = canShare() ? 'Then choose Save Video to put it in Photos.' : ANDROID ? 'It goes to Downloads. Look in your Files or Gallery app. If nothing saves, open this page in Chrome.' : 'It goes to your Downloads folder.';
 }
-const canShare = () => { try { return !!navigator.canShare && navigator.canShare({ files: [file] }); } catch { return false; } };
+const canShare = () => { try { return !ANDROID && !!navigator.canShare && navigator.canShare({ files: [file] }); } catch { return false; } };
 function closeReview() { $('playback').pause(); $('playback').removeAttribute('src'); $('playback').load(); if (url) { const u = url; url = null; setTimeout(() => URL.revokeObjectURL(u), 60000); } file = null; take = null; }
 $('save').onclick = async () => {
   const t = take; if (!file) return;
   if (canShare()) {
     try { await navigator.share({ files: [file] }); }
     catch (e) { if (e.name !== 'AbortError') toast("The share menu didn't open. Tap Save again."); return; }
-  } else { const a = document.createElement('a'); a.href = url; a.download = file.name; a.click(); }
+  } else { const a = document.createElement('a'); a.href = url; a.download = file.name; a.click(); if (ANDROID) toast('Saving to Downloads.'); }
   t.shared = true; await putTake(t).catch(() => {});
   if (take === t) $('takeInfo').textContent = `${t.title}. ${describe(t)}`;
 };
